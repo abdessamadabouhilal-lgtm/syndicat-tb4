@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Ajouter un Propriétaire - Syndicat TB4{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 class="dashboard-title">Ajouter un Propriétaire</h1>
+            <p class="dashboard-subtitle">Enregistrer un nouveau propriétaire</p>
+        </div>
+        <a href="{{ url_for('admin_proprietaires') }}" class="btn btn-secondary">
+            ← Retour
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Informations du Propriétaire</h2>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('admin_add_proprietaire') }}" id="addProprietaireForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="immeuble_id" class="form-label">Immeuble *</label>
+                    <select id="immeuble_id" name="immeuble_id" class="form-select" required onchange="updateAppartements(this.value, 'appartement_numero')">
+                        <option value="">Sélectionner un immeuble</option>
+                        {% for immeuble in immeubles %}
+                        <option value="{{ immeuble.id }}" {% if request.args.get('immeuble_id') == immeuble.id|string %}selected{% endif %}>
+                            {{ immeuble.code }} - {{ immeuble.nom }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="appartement_numero" class="form-label">Appartement *</label>
+                    <select id="appartement_numero" name="appartement_numero" class="form-select" required>
+                        <option value="">Sélectionner d'abord un immeuble</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nom" class="form-label">Nom *</label>
+                    <input type="text" id="nom" name="nom" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="prenom" class="form-label">Prénom *</label>
+                    <input type="text" id="prenom" name="prenom" class="form-control" required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="telephone" class="form-label">Téléphone</label>
+                    <input type="tel" id="telephone" name="telephone" class="form-control" placeholder="+212 6XX XXX XXX">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="exemple@email.com">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="date_acquisition" class="form-label">Date d'Acquisition</label>
+                    <input type="date" id="date_acquisition" name="date_acquisition" class="form-control">
+                </div>
+                
+                <div class="form-group">
+                    <label for="contact_urgence" class="form-label">Contact d'Urgence</label>
+                    <input type="text" id="contact_urgence" name="contact_urgence" class="form-control" placeholder="Nom et téléphone">
+                </div>
+            </div>
+            
+            <div style="border-top: 2px solid var(--border-color); padding-top: 1.5rem; margin-top: 1.5rem;">
+                <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem;">Compte Utilisateur</h3>
+                
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" id="creer_compte" name="creer_compte" onchange="togglePasswordField()">
+                        <span>Créer un compte utilisateur pour ce propriétaire</span>
+                    </label>
+                    <small style="color: var(--text-secondary); display: block; margin-top: 0.5rem;">
+                        Le propriétaire pourra se connecter pour consulter ses informations et paiements
+                    </small>
+                </div>
+                
+                <div id="passwordField" style="display: none;">
+                    <div class="form-group">
+                        <label for="password" class="form-label">Mot de passe initial</label>
+                        <input type="password" id="password" name="password" class="form-control" placeholder="Laisser vide pour mot de passe par défaut">
+                        <small style="color: var(--text-secondary); display: block; margin-top: 0.5rem;">
+                            Par défaut: proprietaire123 (le propriétaire pourra le changer)
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    ✓ Enregistrer le propriétaire
+                </button>
+                <a href="{{ url_for('admin_proprietaires') }}" class="btn btn-secondary btn-lg">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function togglePasswordField() {
+    const checkbox = document.getElementById('creer_compte');
+    const passwordField = document.getElementById('passwordField');
+    passwordField.style.display = checkbox.checked ? 'block' : 'none';
+}
+
+// Charger les appartements si un immeuble est pré-sélectionné
+window.addEventListener('DOMContentLoaded', function() {
+    const immeubleId = document.getElementById('immeuble_id').value;
+    if (immeubleId) {
+        updateAppartements(immeubleId, 'appartement_numero');
+        
+        // Pré-sélectionner l'appartement si spécifié dans l'URL
+        const appartementNumero = '{{ request.args.get("appartement_numero", "") }}';
+        if (appartementNumero) {
+            setTimeout(() => {
+                document.getElementById('appartement_numero').value = appartementNumero;
+            }, 500);
+        }
+    }
+});
+</script>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

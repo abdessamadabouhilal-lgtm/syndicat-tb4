@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Ajouter un Utilisateur - Syndicat TB4{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 class="dashboard-title">Ajouter un Utilisateur</h1>
+            <p class="dashboard-subtitle">Créer un nouveau compte utilisateur</p>
+        </div>
+        <a href="{{ url_for('admin_users') }}" class="btn btn-secondary">
+            ← Retour
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Informations du Compte</h2>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('admin_add_user') }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="username" class="form-label">Nom d'utilisateur *</label>
+                    <input type="text" id="username" name="username" class="form-control" required placeholder="ex: admin2, user123">
+                    <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">
+                        Utilisé pour se connecter (unique)
+                    </small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label">Mot de passe *</label>
+                    <input type="password" id="password" name="password" class="form-control" required minlength="6">
+                    <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">
+                        Minimum 6 caractères
+                    </small>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="role" class="form-label">Rôle *</label>
+                <select id="role" name="role" class="form-select" required onchange="togglePermissions()">
+                    <option value="">Sélectionner un rôle</option>
+                    <option value="admin">👨‍💼 Administrateur (Accès complet)</option>
+                    <option value="gestionnaire">📊 Gestionnaire (Accès personnalisable)</option>
+                    <option value="proprietaire">🏠 Propriétaire (Accès limité)</option>
+                </select>
+            </div>
+            
+            <div id="permissionsSection" style="display: none; border: 2px solid var(--primary-color); padding: 1.5rem; border-radius: 0.75rem; background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(30, 64, 175, 0.02) 100%);">
+                <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem; color: var(--primary-color);">🔐 Permissions du Gestionnaire</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.875rem;">
+                    Sélectionnez les modules auxquels ce gestionnaire aura accès
+                </p>
+                
+                <div style="display: grid; gap: 0.75rem;">
+                    <label style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: white; border-radius: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" name="perm_immeubles" value="1" style="width: 20px; height: 20px;">
+                        <div>
+                            <strong>🏢 Immeubles</strong>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">Voir et gérer les immeubles et appartements</div>
+                        </div>
+                    </label>
+                    
+                    <label style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: white; border-radius: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" name="perm_proprietaires" value="1" style="width: 20px; height: 20px;">
+                        <div>
+                            <strong>👥 Propriétaires</strong>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">Gérer les propriétaires et leurs informations</div>
+                        </div>
+                    </label>
+                    
+                    <label style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: white; border-radius: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" name="perm_finances" value="1" style="width: 20px; height: 20px;">
+                        <div>
+                            <strong>💰 Finances</strong>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">Gérer les paiements et dépenses</div>
+                        </div>
+                    </label>
+                    
+                    <label style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: white; border-radius: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" name="perm_personnel" value="1" style="width: 20px; height: 20px;">
+                        <div>
+                            <strong>👷 Personnel</strong>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">Gérer les employés du syndicat</div>
+                        </div>
+                    </label>
+                    
+                    <label style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: white; border-radius: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" name="perm_annonces" value="1" style="width: 20px; height: 20px;">
+                        <div>
+                            <strong>📢 Annonces</strong>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">Créer et gérer les annonces</div>
+                        </div>
+                    </label>
+                    
+                    <label style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: white; border-radius: 0.5rem; cursor: pointer;">
+                        <input type="checkbox" name="perm_utilisateurs" value="1" style="width: 20px; height: 20px;">
+                        <div>
+                            <strong>🔐 Utilisateurs</strong>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">Gérer les comptes utilisateurs</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            
+            <div style="border-top: 2px solid var(--border-color); padding-top: 1.5rem; margin-top: 1.5rem;">
+                <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem;">Informations Personnelles</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nom" class="form-label">Nom *</label>
+                        <input type="text" id="nom" name="nom" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="prenom" class="form-label">Prénom *</label>
+                        <input type="text" id="prenom" name="prenom" class="form-control" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" id="email" name="email" class="form-control" placeholder="exemple@email.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="telephone" class="form-label">Téléphone</label>
+                        <input type="tel" id="telephone" name="telephone" class="form-control" placeholder="+212 6XX XXX XXX">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contact_urgence" class="form-label">Contact d'Urgence</label>
+                    <input type="text" id="contact_urgence" name="contact_urgence" class="form-control" placeholder="Nom et téléphone">
+                </div>
+            </div>
+            
+            <div style="margin-top: 2rem; padding: 1rem; background: #dbeafe; border-radius: 0.5rem; border-left: 4px solid var(--info-color);">
+                <strong>ℹ️ Information sur les rôles:</strong>
+                <ul style="margin: 0.5rem 0 0 1.5rem; color: var(--text-secondary);">
+                    <li><strong>Administrateur:</strong> Accès complet à toutes les fonctionnalités</li>
+                    <li><strong>Gestionnaire:</strong> Accès personnalisable selon les permissions définies</li>
+                    <li><strong>Propriétaire:</strong> Accès limité à ses propres informations uniquement</li>
+                </ul>
+            </div>
+            
+<script>
+function togglePermissions() {
+    const role = document.getElementById('role').value;
+    const permissionsSection = document.getElementById('permissionsSection');
+    
+    if (role === 'gestionnaire') {
+        permissionsSection.style.display = 'block';
+        permissionsSection.style.animation = 'fadeInUp 0.5s ease-out';
+    } else {
+        permissionsSection.style.display = 'none';
+    }
+}
+</script>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    ✓ Créer l'utilisateur
+                </button>
+                <a href="{{ url_for('admin_users') }}" class="btn btn-secondary btn-lg">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Exemples de Noms d'Utilisateur</h2>
+    </div>
+    <div class="card-body">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+            <div style="padding: 1rem; background: var(--light-color); border-radius: 0.5rem;">
+                <strong>Pour un Admin:</strong>
+                <div style="margin-top: 0.5rem; color: var(--text-secondary);">
+                    admin2, gestionnaire, directeur
+                </div>
+            </div>
+            
+            <div style="padding: 1rem; background: var(--light-color); border-radius: 0.5rem;">
+                <strong>Pour un Propriétaire:</strong>
+                <div style="margin-top: 0.5rem; color: var(--text-secondary);">
+                    GH1_01, GH2_15, proprietaire_nom
+                </div>
+            </div>
+            
+            <div style="padding: 1rem; background: var(--light-color); border-radius: 0.5rem;">
+                <strong>Conseils:</strong>
+                <div style="margin-top: 0.5rem; color: var(--text-secondary);">
+                    Utilisez des noms simples et mémorables
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

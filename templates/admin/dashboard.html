@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de bord Admin - Syndicat TB4{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1 class="dashboard-title">Tableau de bord Administrateur</h1>
+    <p class="dashboard-subtitle">Vue d'ensemble du syndicat TB4 - Année {{ annee }}</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card info">
+        <div class="stat-label">Total Immeubles</div>
+        <div class="stat-value">{{ immeubles|length }}</div>
+        <div class="stat-icon">🏢</div>
+    </div>
+    
+    <div class="stat-card success">
+        <div class="stat-label">Total Propriétaires</div>
+        <div class="stat-value">{{ total_proprietaires }}</div>
+        <div class="stat-icon">👥</div>
+    </div>
+    
+    <div class="stat-card warning">
+        <div class="stat-label">Paiements {{ annee }}</div>
+        <div class="stat-value">{{ "{:,.0f}".format(stats.total_paiements) }} Dh</div>
+        <div class="stat-icon">💰</div>
+    </div>
+    
+    <div class="stat-card danger">
+        <div class="stat-label">Propriétaires en retard</div>
+        <div class="stat-value">{{ proprietaires_retard }}</div>
+        <div class="stat-icon">⚠️</div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Statistiques Financières {{ annee }}</h2>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                <div style="text-align: center; padding: 1rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Recettes</div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--success-color);">
+                        {{ "{:,.0f}".format(stats.total_paiements) }} Dh
+                    </div>
+                </div>
+                <div style="text-align: center; padding: 1rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Dépenses</div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--danger-color);">
+                        {{ "{:,.0f}".format(stats.total_depenses) }} Dh
+                    </div>
+                </div>
+                <div style="text-align: center; padding: 1rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Solde</div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: {{ 'var(--success-color)' if stats.solde >= 0 else 'var(--danger-color)' }};">
+                        {{ "{:,.0f}".format(stats.solde) }} Dh
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Résumé Immeubles</h2>
+        </div>
+        <div class="card-body">
+            {% for immeuble in immeubles %}
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border-bottom: 1px solid var(--border-color);">
+                <div>
+                    <strong>{{ immeuble.code }}</strong>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                        {{ immeuble.nombre_appartements }} appartements
+                    </div>
+                </div>
+                <a href="{{ url_for('admin_immeuble_detail', immeuble_id=immeuble.id) }}" class="btn btn-primary btn-sm">
+                    Voir
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 class="card-title">Annonces Récentes</h2>
+        <a href="{{ url_for('admin_annonces') }}" class="btn btn-primary btn-sm">Gérer les annonces</a>
+    </div>
+    <div class="card-body">
+        {% if annonces %}
+        <div style="display: grid; gap: 1rem;">
+            {% for annonce in annonces %}
+            <div style="padding: 1rem; border-left: 4px solid {{ 'var(--danger-color)' if annonce.type == 'urgent' else 'var(--info-color)' }}; background: var(--light-color); border-radius: 0.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem;">
+                            {{ annonce.titre }}
+                            {% if annonce.type == 'urgent' %}
+                            <span class="badge badge-danger">Urgent</span>
+                            {% endif %}
+                        </h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">{{ annonce.contenu[:150] }}...</p>
+                        <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                            {% if annonce.immeuble_code %}
+                            <span>{{ annonce.immeuble_code }}</span> •
+                            {% endif %}
+                            <span>{{ annonce.date_debut }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align: center; color: var(--text-secondary); padding: 2rem;">Aucune annonce active</p>
+        {% endif %}
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Actions Rapides</h2>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; gap: 0.75rem;">
+                <a href="{{ url_for('admin_add_proprietaire') }}" class="btn btn-primary">
+                    ➕ Ajouter un propriétaire
+                </a>
+                <a href="{{ url_for('admin_finances') }}" class="btn btn-success">
+                    💰 Gérer les paiements
+                </a>
+                <a href="{{ url_for('admin_finances') }}" class="btn btn-warning">
+                    📝 Gérer les dépenses
+                </a>
+                <a href="{{ url_for('admin_annonces') }}" class="btn btn-info">
+                    📢 Gérer les annonces
+                </a>
+                <a href="{{ url_for('admin_users') }}" class="btn btn-secondary">
+                    👥 Gérer les utilisateurs
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Informations Système</h2>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; gap: 0.75rem;">
+                <div style="display: flex; justify-content: space-between; padding: 0.5rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <span>Total Appartements:</span>
+                    <strong>229</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.5rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <span>Cotisation Mensuelle:</span>
+                    <strong>300 Dh</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.5rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <span>Cotisation Annuelle:</span>
+                    <strong>3,600 Dh</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.5rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <span>Année Fiscale:</span>
+                    <strong>1 Jan - 31 Déc</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

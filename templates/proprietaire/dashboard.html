@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Mon Espace - Syndicat TB4{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1 class="dashboard-title">Bienvenue, {{ current_user.prenom }} {{ current_user.nom }}</h1>
+    {% if proprietaire %}
+    <p class="dashboard-subtitle">
+        <span class="badge badge-primary">{{ proprietaire.immeuble_code }}</span>
+        Appartement {{ proprietaire.appart_numero }}
+    </p>
+    {% endif %}
+</div>
+
+{% if proprietaire %}
+<div class="stats-grid">
+    <div class="stat-card success">
+        <div class="stat-label">Mois Payés {{ annee }}</div>
+        <div class="stat-value">{{ mois_payes }}/12</div>
+        <div class="stat-icon">✓</div>
+    </div>
+    
+    <div class="stat-card info">
+        <div class="stat-label">Total Payé {{ annee }}</div>
+        <div class="stat-value">{{ "{:,.0f}".format(total_paye) }} Dh</div>
+        <div class="stat-icon">💰</div>
+    </div>
+    
+    <div class="stat-card {{ 'success' if (3600 - total_paye) <= 0 else 'warning' }}">
+        <div class="stat-label">Reste à Payer</div>
+        <div class="stat-value">{{ "{:,.0f}".format(3600 - total_paye if (3600 - total_paye) > 0 else 0) }} Dh</div>
+        <div class="stat-icon">📊</div>
+    </div>
+    
+    <div class="stat-card primary">
+        <div class="stat-label">Cotisation Annuelle</div>
+        <div class="stat-value">3,600 Dh</div>
+        <div class="stat-icon">📅</div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Statut de Paiement {{ annee }}</h2>
+        </div>
+        <div class="card-body">
+            <div style="margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="font-weight: 600;">Progression Annuelle</span>
+                    <span style="font-weight: 600;">{{ (mois_payes / 12 * 100)|round }}%</span>
+                </div>
+                <div style="height: 16px; background: var(--light-color); border-radius: 8px; overflow: hidden;">
+                    <div style="width: {{ (mois_payes / 12 * 100)|round }}%; height: 100%; background: linear-gradient(90deg, var(--success-color), var(--primary-color)); transition: width 0.3s;"></div>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; margin-bottom: 1rem;">
+                {% for mois in range(1, 13) %}
+                {% set paye = paiements|selectattr('mois', 'equalto', mois)|list|length > 0 %}
+                <div style="text-align: center; padding: 0.75rem; background: {{ 'var(--success-color)' if paye else 'var(--light-color)' }}; color: {{ 'white' if paye else 'var(--text-secondary)' }}; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 600;">
+                    {{ ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'][mois - 1] }}
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div style="padding: 1rem; background: var(--light-color); border-radius: 0.5rem; text-align: center;">
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Cotisation Mensuelle</div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary-color);">300 Dh</div>
+                </div>
+                <div style="padding: 1rem; background: var(--light-color); border-radius: 0.5rem; text-align: center;">
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Cotisation Annuelle</div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary-color);">3,600 Dh</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Mes Informations</h2>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; gap: 1rem;">
+                <div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Immeuble</div>
+                    <div style="font-weight: 600;">{{ proprietaire.immeuble_nom }}</div>
+                    <div><span class="badge badge-primary">{{ proprietaire.immeuble_code }}</span></div>
+                </div>
+                
+                <div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Appartement</div>
+                    <div style="font-weight: 600; font-size: 1.25rem;">N° {{ proprietaire.appart_numero }}</div>
+                </div>
+                
+                {% if proprietaire.telephone %}
+                <div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Téléphone</div>
+                    <div style="font-weight: 600;">📞 {{ proprietaire.telephone }}</div>
+                </div>
+                {% endif %}
+                
+                {% if proprietaire.email %}
+                <div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Email</div>
+                    <div style="font-weight: 600;">✉️ {{ proprietaire.email }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Paiements Récents</h2>
+    </div>
+    <div class="card-body">
+        {% if paiements %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Période</th>
+                        <th>Montant</th>
+                        <th>Mode</th>
+                        <th>Référence</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in paiements[:10] %}
+                    <tr>
+                        <td>{{ p.date_paiement }}</td>
+                        <td>
+                            {% if p.mois %}
+                            {{ ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'][p.mois - 1] }} {{ p.annee }}
+                            {% else %}
+                            Année {{ p.annee }}
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ "{:,.0f}".format(p.montant) }} Dh</strong></td>
+                        <td>{{ p.mode_paiement or '-' }}</td>
+                        <td>{{ p.reference or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div style="text-align: center; margin-top: 1rem;">
+            <a href="{{ url_for('proprietaire_paiements') }}" class="btn btn-primary">
+                Voir tous mes paiements
+            </a>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: var(--text-secondary); padding: 2rem;">
+            Aucun paiement enregistré pour {{ annee }}
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+{% if annonces %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Annonces et Informations</h2>
+    </div>
+    <div class="card-body">
+        <div style="display: grid; gap: 1rem;">
+            {% for annonce in annonces %}
+            <div style="padding: 1.5rem; border-left: 4px solid {{ 'var(--danger-color)' if annonce.type == 'urgent' else ('var(--success-color)' if annonce.type == 'service' else 'var(--info-color)') }}; background: var(--light-color); border-radius: 0.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                    <h3 style="font-size: 1.125rem; font-weight: 600;">{{ annonce.titre }}</h3>
+                    {% if annonce.type == 'urgent' %}
+                    <span class="badge badge-danger">🚨 Urgent</span>
+                    {% elif annonce.type == 'service' %}
+                    <span class="badge badge-success">🔧 Service</span>
+                    {% endif %}
+                </div>
+                <p style="color: var(--text-secondary); margin-bottom: 0.5rem; white-space: pre-wrap;">{{ annonce.contenu }}</p>
+                <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                    📅 {{ annonce.date_debut }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% else %}
+<div class="card">
+    <div class="card-body">
+        <p style="text-align: center; color: var(--text-secondary); padding: 3rem;">
+            Aucune information de propriétaire trouvée pour votre compte.
+            Veuillez contacter l'administrateur.
+        </p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

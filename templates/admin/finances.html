@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion Financière - Syndicat TB4{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 class="dashboard-title">Gestion Financière</h1>
+            <p class="dashboard-subtitle">Suivi des paiements et dépenses - Année {{ annee }}</p>
+        </div>
+        <select class="form-select" style="width: auto;" onchange="window.location.href='?annee=' + this.value">
+            {% for y in range(2023, 2026) %}
+            <option value="{{ y }}" {% if y == annee %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card success">
+        <div class="stat-label">Total Recettes</div>
+        <div class="stat-value">{{ "{:,.0f}".format(stats.total_paiements) }} Dh</div>
+        <div class="stat-icon">💰</div>
+    </div>
+    
+    <div class="stat-card danger">
+        <div class="stat-label">Total Dépenses</div>
+        <div class="stat-value">{{ "{:,.0f}".format(stats.total_depenses) }} Dh</div>
+        <div class="stat-icon">📤</div>
+    </div>
+    
+    <div class="stat-card {{ 'info' if stats.solde >= 0 else 'warning' }}">
+        <div class="stat-label">Solde</div>
+        <div class="stat-value">{{ "{:,.0f}".format(stats.solde) }} Dh</div>
+        <div class="stat-icon">💵</div>
+    </div>
+    
+    <div class="stat-card info">
+        <div class="stat-label">Attendu (229 × 3,600)</div>
+        <div class="stat-value">{{ "{:,.0f}".format(229 * 3600) }} Dh</div>
+        <div class="stat-icon">🎯</div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Taux de Recouvrement {{ annee }}</h2>
+        </div>
+        <div class="card-body">
+            <div style="text-align: center; padding: 2rem;">
+                <div style="font-size: 3rem; font-weight: bold; color: var(--primary-color); margin-bottom: 1rem;">
+                    {{ ((stats.total_paiements / (229 * 3600) * 100)|round) }}%
+                </div>
+                <div style="height: 20px; background: var(--light-color); border-radius: 10px; overflow: hidden; margin-bottom: 1rem;">
+                    <div style="width: {{ ((stats.total_paiements / (229 * 3600) * 100)|round) }}%; height: 100%; background: linear-gradient(90deg, var(--success-color), var(--primary-color));"></div>
+                </div>
+                <div style="color: var(--text-secondary);">
+                    {{ "{:,.0f}".format(stats.total_paiements) }} Dh collectés sur {{ "{:,.0f}".format(229 * 3600) }} Dh attendus
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Actions Rapides</h2>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; gap: 0.75rem;">
+                <button onclick="openModal('addPaiementModal')" class="btn btn-success">
+                    💰 Enregistrer un paiement
+                </button>
+                <button onclick="openModal('addDepenseModal')" class="btn btn-warning">
+                    📝 Ajouter une dépense
+                </button>
+                <button onclick="window.print()" class="btn btn-secondary">
+                    🖨️ Imprimer le rapport
+                </button>
+                <button onclick="exportTableToCSV('paiementsTable', 'paiements_{{ annee }}.csv')" class="btn btn-info">
+                    📥 Export Paiements CSV
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 class="card-title">Paiements Récents</h2>
+        <input type="text" id="searchPaiements" placeholder="Rechercher..." class="form-control" style="max-width: 300px;" onkeyup="searchTable('searchPaiements', 'paiementsTable')">
+    </div>
+    <div class="card-body">
+        {% if paiements %}
+        <div class="table-container">
+            <table id="paiementsTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Propriétaire</th>
+                        <th>Immeuble</th>
+                        <th>Appart.</th>
+                        <th>Type</th>
+                        <th>Période</th>
+                        <th>Montant</th>
+                        <th>Mode</th>
+                        <th>Référence</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in paiements %}
+                    <tr>
+                        <td>{{ p.date_paiement }}</td>
+                        <td>{{ p.prenom }} {{ p.nom }}</td>
+                        <td><span class="badge badge-primary">{{ p.immeuble_code }}</span></td>
+                        <td>{{ p.appart_numero }}</td>
+                        <td>
+                            <span class="badge badge-{{ 'primary' if p.type == 'mensuel' else 'success' }}">
+                                {{ 'Mensuel' if p.type == 'mensuel' else 'Annuel' }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if p.mois %}
+                            {{ ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'][p.mois - 1] }} {{ p.annee }}
+                            {% else %}
+                            {{ p.annee }}
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ "{:,.0f}".format(p.montant) }} Dh</strong></td>
+                        <td>{{ p.mode_paiement or '-' }}</td>
+                        <td>{{ p.reference or '-' }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin_delete_paiement', paiement_id=p.id) }}" style="display: inline;">
+                                <button type="submit" onclick="return confirm('Supprimer ce paiement?')" class="btn btn-danger btn-sm">
+                                    🗑️
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: var(--text-secondary); padding: 3rem;">Aucun paiement enregistré pour {{ annee }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 class="card-title">Dépenses Récentes</h2>
+        <input type="text" id="searchDepenses" placeholder="Rechercher..." class="form-control" style="max-width: 300px;" onkeyup="searchTable('searchDepenses', 'depensesTable')">
+    </div>
+    <div class="card-body">
+        {% if depenses %}
+        <div class="table-container">
+            <table id="depensesTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Catégorie</th>
+                        <th>Description</th>
+                        <th>Fournisseur</th>
+                        <th>Immeuble</th>
+                        <th>Montant</th>
+                        <th>Référence</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in depenses %}
+                    <tr>
+                        <td>{{ d.date_depense }}</td>
+                        <td><span class="badge badge-warning">{{ d.categorie }}</span></td>
+                        <td>{{ d.description }}</td>
+                        <td>{{ d.fournisseur or '-' }}</td>
+                        <td>
+                            {% if d.immeuble_code %}
+                            <span class="badge badge-primary">{{ d.immeuble_code }}</span>
+                            {% else %}
+                            <span class="badge badge-info">Général</span>
+                            {% endif %}
+                        </td>
+                        <td><strong style="color: var(--danger-color);">{{ "{:,.0f}".format(d.montant) }} Dh</strong></td>
+                        <td>{{ d.reference or '-' }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin_delete_depense', depense_id=d.id) }}" style="display: inline;">
+                                <button type="submit" onclick="return confirm('Supprimer cette dépense?')" class="btn btn-danger btn-sm">
+                                    🗑️
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: var(--text-secondary); padding: 3rem;">Aucune dépense enregistrée pour {{ annee }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal Ajouter Dépense -->
+<div id="addDepenseModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">Enregistrer une Dépense</h2>
+            <span class="modal-close" onclick="closeModal('addDepenseModal')">&times;</span>
+        </div>
+        <form method="POST" action="{{ url_for('admin_add_depense') }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="categorie" class="form-label">Catégorie *</label>
+                    <select id="categorie" name="categorie" class="form-select" required>
+                        <option value="">Sélectionner</option>
+                        <option value="Entretien">Entretien</option>
+                        <option value="Réparation">Réparation</option>
+                        <option value="Électricité">Électricité</option>
+                        <option value="Eau">Eau</option>
+                        <option value="Sécurité">Sécurité</option>
+                        <option value="Nettoyage">Nettoyage</option>
+                        <option value="Jardinage">Jardinage</option>
+                        <option value="Assurance">Assurance</option>
+                        <option value="Administratif">Administratif</option>
+                        <option value="Autre">Autre</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="immeuble_id_depense" class="form-label">Immeuble</label>
+                    <select id="immeuble_id_depense" name="immeuble_id" class="form-select">
+                        <option value="">Tous les immeubles</option>
+                        <option value="1">GH1</option>
+                        <option value="2">GH2</option>
+                        <option value="3">GH3</option>
+                        <option value="4">GH4</option>
+                        <option value="5">GH5</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="description" class="form-label">Description *</label>
+                <textarea id="description" name="description" class="form-control" rows="2" required></textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="montant_depense" class="form-label">Montant (Dh) *</label>
+                    <input type="number" id="montant_depense" name="montant" class="form-control" step="0.01" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="date_depense" class="form-label">Date *</label>
+                    <input type="date" id="date_depense" name="date_depense" class="form-control" value="{{ annee }}-01-01" required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="fournisseur" class="form-label">Fournisseur</label>
+                    <input type="text" id="fournisseur" name="fournisseur" class="form-control">
+                </div>
+                
+                <div class="form-group">
+                    <label for="reference_depense" class="form-label">Référence</label>
+                    <input type="text" id="reference_depense" name="reference" class="form-control" placeholder="N° facture, bon, etc.">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="notes_depense" class="form-label">Notes</label>
+                <textarea id="notes_depense" name="notes" class="form-control" rows="2"></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button type="submit" class="btn btn-warning btn-lg">✓ Enregistrer</button>
+                <button type="button" onclick="closeModal('addDepenseModal')" class="btn btn-secondary btn-lg">Annuler</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

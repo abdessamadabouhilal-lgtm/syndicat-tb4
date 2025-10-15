@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}{{ immeuble.code }} - Détails - Syndicat TB4{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 class="dashboard-title">{{ immeuble.code }} - {{ immeuble.nom }}</h1>
+            <p class="dashboard-subtitle">{{ immeuble.nombre_appartements }} appartements</p>
+        </div>
+        <a href="{{ url_for('admin_immeubles') }}" class="btn btn-secondary">
+            ← Retour aux immeubles
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 class="card-title">Liste des Appartements</h2>
+        <input type="text" id="searchInput" placeholder="Rechercher..." class="form-control" style="max-width: 300px;" onkeyup="searchTable('searchInput', 'appartementsTable')">
+    </div>
+    <div class="card-body">
+        <div class="table-container">
+            <table id="appartementsTable">
+                <thead>
+                    <tr>
+                        <th>N° Appartement</th>
+                        <th>Étage</th>
+                        <th>Statut</th>
+                        <th>Propriétaire</th>
+                        <th>Contact</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in appartements %}
+                    <tr>
+                        <td><strong>{{ data.appartement.numero }}</strong></td>
+                        <td>{{ data.appartement.etage }}</td>
+                        <td>
+                            {% if data.proprietaire %}
+                            <span class="badge badge-success">Occupé</span>
+                            {% else %}
+                            <span class="badge badge-warning">Libre</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if data.proprietaire %}
+                            <a href="{{ url_for('admin_proprietaire_detail', proprietaire_id=data.proprietaire.id) }}" style="color: var(--primary-color); text-decoration: none; font-weight: 500;">
+                                {{ data.proprietaire.prenom }} {{ data.proprietaire.nom }}
+                            </a>
+                            {% else %}
+                            <span style="color: var(--text-secondary);">Non assigné</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if data.proprietaire %}
+                            <div style="font-size: 0.875rem;">
+                                {% if data.proprietaire.telephone %}
+                                <div>📞 {{ data.proprietaire.telephone }}</div>
+                                {% endif %}
+                                {% if data.proprietaire.email %}
+                                <div>✉️ {{ data.proprietaire.email }}</div>
+                                {% endif %}
+                            </div>
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if data.proprietaire %}
+                            <a href="{{ url_for('admin_proprietaire_detail', proprietaire_id=data.proprietaire.id) }}" class="btn btn-primary btn-sm">
+                                Voir
+                            </a>
+                            {% else %}
+                            <a href="{{ url_for('admin_add_proprietaire') }}?immeuble_id={{ immeuble.id }}&appartement_numero={{ data.appartement.numero }}" class="btn btn-success btn-sm">
+                                Assigner
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

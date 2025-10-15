@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion des Utilisateurs - Syndicat TB4{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 class="dashboard-title">Gestion des Utilisateurs</h1>
+            <p class="dashboard-subtitle">{{ users|length }} utilisateurs enregistrés</p>
+        </div>
+        <a href="{{ url_for('admin_add_user') }}" class="btn btn-primary">
+            ➕ Ajouter un utilisateur
+        </a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card info">
+        <div class="stat-label">Total Utilisateurs</div>
+        <div class="stat-value">{{ users|length }}</div>
+        <div class="stat-icon">👥</div>
+    </div>
+    
+    <div class="stat-card success">
+        <div class="stat-label">Administrateurs</div>
+        <div class="stat-value">{{ users|selectattr('role', 'equalto', 'admin')|list|length }}</div>
+        <div class="stat-icon">👨‍💼</div>
+    </div>
+    
+    <div class="stat-card primary">
+        <div class="stat-label">Propriétaires</div>
+        <div class="stat-value">{{ users|selectattr('role', 'equalto', 'proprietaire')|list|length }}</div>
+        <div class="stat-icon">🏠</div>
+    </div>
+    
+    <div class="stat-card warning">
+        <div class="stat-label">Comptes Actifs</div>
+        <div class="stat-value">{{ users|selectattr('actif')|list|length }}</div>
+        <div class="stat-icon">✓</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 class="card-title">Liste des Utilisateurs</h2>
+        <input type="text" id="searchInput" placeholder="Rechercher..." class="form-control" style="max-width: 300px;" onkeyup="searchTable('searchInput', 'usersTable')">
+    </div>
+    <div class="card-body">
+        <div class="table-container">
+            <table id="usersTable">
+                <thead>
+                    <tr>
+                        <th>Nom d'utilisateur</th>
+                        <th>Nom Complet</th>
+                        <th>Rôle</th>
+                        <th>Email</th>
+                        <th>Téléphone</th>
+                        <th>Appartement</th>
+                        <th>Statut</th>
+                        <th>Dernière Connexion</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td><strong>{{ user.username }}</strong></td>
+                        <td>{{ user.prenom }} {{ user.nom }}</td>
+                        <td>
+                            {% if user.role == 'admin' %}
+                            <span class="badge badge-danger">👨‍💼 Admin</span>
+                            {% else %}
+                            <span class="badge badge-primary">🏠 Propriétaire</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.email or '-' }}</td>
+                        <td>{{ user.telephone or '-' }}</td>
+                        <td>
+                            {% if user.appartement_info != 'N/A' %}
+                            <span class="badge badge-info">{{ user.appartement_info }}</span>
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.actif %}
+                            <span class="badge badge-success">✓ Actif</span>
+                            {% else %}
+                            <span class="badge badge-danger">✗ Inactif</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.last_login or 'Jamais' }}</td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <a href="{{ url_for('admin_edit_user', user_id=user.id) }}" class="btn btn-primary btn-sm">
+                                    ✏️
+                                </a>
+                                
+                                <form method="POST" action="{{ url_for('admin_toggle_user', user_id=user.id) }}" style="display: inline;">
+                                    <button type="submit" class="btn btn-{{ 'warning' if user.actif else 'success' }} btn-sm" title="{{ 'Désactiver' if user.actif else 'Activer' }}">
+                                        {{ '🔒' if user.actif else '🔓' }}
+                                    </button>
+                                </form>
+                                
+                                {% if user.id != 1 %}
+                                <form method="POST" action="{{ url_for('admin_delete_user', user_id=user.id) }}" style="display: inline;">
+                                    <button type="submit" onclick="return confirm('Supprimer cet utilisateur?')" class="btn btn-danger btn-sm">
+                                        🗑️
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Répartition par Rôle</h2>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; gap: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <div>
+                        <span class="badge badge-danger">👨‍💼 Administrateurs</span>
+                    </div>
+                    <strong style="font-size: 1.5rem;">{{ users|selectattr('role', 'equalto', 'admin')|list|length }}</strong>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <div>
+                        <span class="badge badge-primary">🏠 Propriétaires</span>
+                    </div>
+                    <strong style="font-size: 1.5rem;">{{ users|selectattr('role', 'equalto', 'proprietaire')|list|length }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Informations</h2>
+        </div>
+        <div class="card-body">
+            <div style="padding: 1rem; background: #dbeafe; border-radius: 0.5rem; border-left: 4px solid var(--info-color);">
+                <h4 style="margin-bottom: 0.5rem;">ℹ️ À propos des utilisateurs</h4>
+                <ul style="margin: 0; padding-left: 1.5rem; color: var(--text-secondary);">
+                    <li>Les administrateurs ont accès complet au système</li>
+                    <li>Les propriétaires ne voient que leurs informations</li>
+                    <li>Vous pouvez activer/désactiver un compte sans le supprimer</li>
+                    <li>Le compte admin principal ne peut pas être supprimé</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

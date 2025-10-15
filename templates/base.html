@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Syndicat TB4{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <!-- En-tête avec le nom -->
+    <div class="page-header">
+        <div class="page-header-content">
+            <h1 class="page-title">🏖️ Syndicat TB4</h1>
+            <p class="page-subtitle">GH1 - GH2 - GH3 - GH4 - GH5</p>
+        </div>
+        <div class="user-info-header">
+            <div class="user-details">
+                <div class="user-name">{{ current_user.prenom }} {{ current_user.nom }}</div>
+                <div class="user-role">
+                    {% if current_user.role == 'admin' %}
+                    👨‍💼 Administrateur
+                    {% elif current_user.role == 'gestionnaire' %}
+                    📊 Gestionnaire
+                    {% else %}
+                    🏠 Propriétaire
+                    {% endif %}
+                </div>
+            </div>
+            <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm">🚪 Déconnexion</a>
+        </div>
+    </div>
+    
+    <!-- Menu avec icônes -->
+    <nav class="navbar-icons">
+        <div class="navbar-icons-content">
+            {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-icon" title="Tableau de bord">
+                <span class="icon">🏠</span>
+                <span class="label">Accueil</span>
+            </a>
+            <a href="{{ url_for('admin_immeubles') }}" class="nav-icon" title="Immeubles">
+                <span class="icon">🏢</span>
+                <span class="label">Immeubles</span>
+            </a>
+            <a href="{{ url_for('admin_proprietaires') }}" class="nav-icon" title="Propriétaires">
+                <span class="icon">👥</span>
+                <span class="label">Propriétaires</span>
+            </a>
+            <a href="{{ url_for('admin_finances') }}" class="nav-icon" title="Finances">
+                <span class="icon">💰</span>
+                <span class="label">Finances</span>
+            </a>
+            <a href="{{ url_for('admin_personnel') }}" class="nav-icon" title="Personnel">
+                <span class="icon">👷</span>
+                <span class="label">Personnel</span>
+            </a>
+            <a href="{{ url_for('admin_annonces') }}" class="nav-icon" title="Annonces">
+                <span class="icon">📢</span>
+                <span class="label">Annonces</span>
+            </a>
+            <a href="{{ url_for('admin_users') }}" class="nav-icon" title="Utilisateurs">
+                <span class="icon">🔐</span>
+                <span class="label">Utilisateurs</span>
+            </a>
+            {% elif current_user.role == 'gestionnaire' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-icon" title="Tableau de bord">
+                <span class="icon">🏠</span>
+                <span class="label">Accueil</span>
+            </a>
+            {% if current_user.permissions.get('immeubles') %}
+            <a href="{{ url_for('admin_immeubles') }}" class="nav-icon" title="Immeubles">
+                <span class="icon">🏢</span>
+                <span class="label">Immeubles</span>
+            </a>
+            {% endif %}
+            {% if current_user.permissions.get('proprietaires') %}
+            <a href="{{ url_for('admin_proprietaires') }}" class="nav-icon" title="Propriétaires">
+                <span class="icon">👥</span>
+                <span class="label">Propriétaires</span>
+            </a>
+            {% endif %}
+            {% if current_user.permissions.get('finances') %}
+            <a href="{{ url_for('admin_finances') }}" class="nav-icon" title="Finances">
+                <span class="icon">💰</span>
+                <span class="label">Finances</span>
+            </a>
+            {% endif %}
+            {% if current_user.permissions.get('personnel') %}
+            <a href="{{ url_for('admin_personnel') }}" class="nav-icon" title="Personnel">
+                <span class="icon">👷</span>
+                <span class="label">Personnel</span>
+            </a>
+            {% endif %}
+            {% if current_user.permissions.get('annonces') %}
+            <a href="{{ url_for('admin_annonces') }}" class="nav-icon" title="Annonces">
+                <span class="icon">📢</span>
+                <span class="label">Annonces</span>
+            </a>
+            {% endif %}
+            {% if current_user.permissions.get('utilisateurs') %}
+            <a href="{{ url_for('admin_users') }}" class="nav-icon" title="Utilisateurs">
+                <span class="icon">🔐</span>
+                <span class="label">Utilisateurs</span>
+            </a>
+            {% endif %}
+            {% else %}
+            <a href="{{ url_for('proprietaire_dashboard') }}" class="nav-icon" title="Tableau de bord">
+                <span class="icon">🏠</span>
+                <span class="label">Accueil</span>
+            </a>
+            <a href="{{ url_for('proprietaire_paiements') }}" class="nav-icon" title="Mes Paiements">
+                <span class="icon">💰</span>
+                <span class="label">Paiements</span>
+            </a>
+            {% endif %}
+        </div>
+    </nav>
+    {% endif %}
+    
+    <main style="padding: 2rem 0; min-height: calc(100vh - 80px);">
+        <div class="container-fluid" style="max-width: 1400px; margin: 0 auto;">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+    
+    <footer style="background: white; padding: 2rem 0; text-align: center; border-top: 1px solid var(--border-color); margin-top: 3rem;">
+        <div class="container">
+            <p style="color: var(--text-secondary);">© 2024 Syndicat TB4 - Tous droits réservés</p>
+        </div>
+    </footer>
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

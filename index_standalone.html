@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syndicat TB4 - Système de Gestion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        h1 {
+            color: #667eea;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        
+        .status {
+            background: #d1fae5;
+            border-left: 4px solid #10b981;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .status h3 {
+            color: #065f46;
+            margin-bottom: 10px;
+        }
+        
+        .btn-primary {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .credentials {
+            background: #f3f4f6;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .credentials h3 {
+            color: #374151;
+            margin-bottom: 15px;
+        }
+        
+        .cred-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .cred-item strong {
+            color: #667eea;
+        }
+        
+        code {
+            background: #e5e7eb;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #1f2937;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .feature {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .feature h4 {
+            color: #374151;
+            margin-bottom: 10px;
+        }
+        
+        .feature ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .feature li {
+            padding: 5px 0;
+            color: #6b7280;
+        }
+        
+        .feature li:before {
+            content: "✓ ";
+            color: #10b981;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        .alert {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .instructions {
+            background: #dbeafe;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            padding: 8px 0;
+            color: #1e40af;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e5e7eb;
+            color: #6b7280;
+        }
+    </style>
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>🏢 Syndicat TB4</h1>
+        <p class="subtitle">Système de Gestion - GH1 à GH5</p>
+        
+        <div class="status">
+            <h3>✅ Application Opérationnelle</h3>
+            <p>Le système est en ligne et prêt à être utilisé!</p>
+        </div>
+        
+        <a href="https://5000-9ed35029-d355-43c8-bf38-3d400e6dfc6b.proxy.daytona.works" class="btn-primary" target="_blank">
+            🚀 ACCÉDER À L'APPLICATION
+        </a>
+        
+        <div class="credentials">
+            <h3>🔐 Identifiants de Connexion</h3>
+            
+            <div class="cred-item">
+                <strong>👨‍💼 Compte Administrateur</strong><br>
+                Utilisateur: <code>admin</code><br>
+                Mot de passe: <code>admin123</code>
+            </div>
+            
+            <div class="cred-item">
+                <strong>🏠 Comptes Propriétaires</strong><br>
+                Utilisateur: <code>GH1_01</code>, <code>GH1_02</code>, <code>GH2_01</code>, etc.<br>
+                Mot de passe: <code>demo123</code>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>📋 Instructions d'Utilisation</h3>
+            <ol>
+                <li>Cliquez sur le bouton bleu "ACCÉDER À L'APPLICATION"</li>
+                <li>Vous serez redirigé vers la page de connexion</li>
+                <li>Entrez les identifiants ci-dessus</li>
+                <li>Explorez le système!</li>
+            </ol>
+        </div>
+        
+        <div class="features">
+            <div class="feature">
+                <h4>🏢 Immeubles</h4>
+                <ul>
+                    <li>5 immeubles (GH1-GH5)</li>
+                    <li>229 appartements</li>
+                    <li>Gestion complète</li>
+                </ul>
+            </div>
+            
+            <div class="feature">
+                <h4>👥 Propriétaires</h4>
+                <ul>
+                    <li>Base de données complète</li>
+                    <li>10 propriétaires de démo</li>
+                    <li>Contacts et urgences</li>
+                </ul>
+            </div>
+            
+            <div class="feature">
+                <h4>💰 Finances</h4>
+                <ul>
+                    <li>Paiements mensuels/annuels</li>
+                    <li>Suivi des dépenses</li>
+                    <li>Rapports détaillés</li>
+                </ul>
+            </div>
+            
+            <div class="feature">
+                <h4>📢 Communication</h4>
+                <ul>
+                    <li>Système d'annonces</li>
+                    <li>Alertes urgentes</li>
+                    <li>Informations services</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="alert">
+            <strong>⚠️ Note Importante:</strong> Si le lien ne fonctionne pas, l'application peut être installée localement. Téléchargez le fichier ZIP fourni et suivez les instructions dans le README.md
+        </div>
+        
+        <footer>
+            <p><strong>Système de Gestion Syndicale TB4</strong></p>
+            <p>Version 1.0.0 - Décembre 2024</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Test automatique de connexion
+        const appUrl = 'https://5000-9ed35029-d355-43c8-bf38-3d400e6dfc6b.proxy.daytona.works';
+        
+        fetch(appUrl + '/login')
+            .then(response => {
+                if (response.ok) {
+                    console.log('✅ Application accessible!');
+                    document.querySelector('.status').innerHTML = `
+                        <h3>✅ Application Vérifiée et Opérationnelle</h3>
+                        <p>Le système est en ligne et répond correctement!</p>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Erreur de connexion:', error);
+                document.querySelector('.status').innerHTML = `
+                    <h3 style="color: #dc2626;">⚠️ Problème de Connexion Détecté</h3>
+                    <p>Veuillez installer l'application localement en utilisant le fichier ZIP fourni.</p>
+                `;
+                document.querySelector('.status').style.background = '#fee2e2';
+                document.querySelector('.status').style.borderLeftColor = '#dc2626';
+            });
+    </script>
+</body>
+</html>

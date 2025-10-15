@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion des Immeubles - Syndicat TB4{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1 class="dashboard-title">Gestion des Immeubles</h1>
+    <p class="dashboard-subtitle">Vue d'ensemble des 5 immeubles du syndicat TB4</p>
+</div>
+
+<div class="stats-grid">
+    {% for data in immeubles %}
+    <div class="stat-card">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+            <div>
+                <h3 style="font-size: 1.5rem; font-weight: bold; color: var(--primary-color);">
+                    {{ data.immeuble.code }}
+                </h3>
+                <p style="color: var(--text-secondary); font-size: 0.875rem;">
+                    {{ data.immeuble.nom }}
+                </p>
+            </div>
+            <div style="font-size: 2rem;">🏢</div>
+        </div>
+        
+        <div style="display: grid; gap: 0.5rem; margin-bottom: 1rem;">
+            <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-secondary);">Total appartements:</span>
+                <strong>{{ data.total_appartements }}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-secondary);">Occupés:</span>
+                <strong style="color: var(--success-color);">{{ data.appartements_occupes }}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--text-secondary);">Libres:</span>
+                <strong style="color: var(--warning-color);">{{ data.appartements_libres }}</strong>
+            </div>
+        </div>
+        
+        <div style="width: 100%; height: 8px; background: var(--light-color); border-radius: 4px; overflow: hidden; margin-bottom: 1rem;">
+            <div style="width: {{ (data.appartements_occupes / data.total_appartements * 100)|round }}%; height: 100%; background: var(--success-color);"></div>
+        </div>
+        
+        <a href="{{ url_for('admin_immeuble_detail', immeuble_id=data.immeuble.id) }}" class="btn btn-primary" style="width: 100%;">
+            Voir les détails
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Statistiques Globales</h2>
+    </div>
+    <div class="card-body">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+            <div style="text-align: center; padding: 1.5rem; background: var(--light-color); border-radius: 0.5rem;">
+                <div style="font-size: 2.5rem; font-weight: bold; color: var(--primary-color); margin-bottom: 0.5rem;">
+                    229
+                </div>
+                <div style="color: var(--text-secondary);">Total Appartements</div>
+            </div>
+            
+            <div style="text-align: center; padding: 1.5rem; background: var(--light-color); border-radius: 0.5rem;">
+                <div style="font-size: 2.5rem; font-weight: bold; color: var(--success-color); margin-bottom: 0.5rem;">
+                    {% set total_occupes = immeubles|sum(attribute='appartements_occupes') %}
+                    {{ total_occupes }}
+                </div>
+                <div style="color: var(--text-secondary);">Appartements Occupés</div>
+            </div>
+            
+            <div style="text-align: center; padding: 1.5rem; background: var(--light-color); border-radius: 0.5rem;">
+                <div style="font-size: 2.5rem; font-weight: bold; color: var(--warning-color); margin-bottom: 0.5rem;">
+                    {% set total_libres = immeubles|sum(attribute='appartements_libres') %}
+                    {{ total_libres }}
+                </div>
+                <div style="color: var(--text-secondary);">Appartements Libres</div>
+            </div>
+            
+            <div style="text-align: center; padding: 1.5rem; background: var(--light-color); border-radius: 0.5rem;">
+                <div style="font-size: 2.5rem; font-weight: bold; color: var(--info-color); margin-bottom: 0.5rem;">
+                    {{ ((total_occupes / 229 * 100)|round) }}%
+                </div>
+                <div style="color: var(--text-secondary);">Taux d'Occupation</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Répartition des Appartements</h2>
+    </div>
+    <div class="card-body">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Immeuble</th>
+                        <th>Code</th>
+                        <th>Total Appartements</th>
+                        <th>Occupés</th>
+                        <th>Libres</th>
+                        <th>Taux d'Occupation</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in immeubles %}
+                    <tr>
+                        <td><strong>{{ data.immeuble.nom }}</strong></td>
+                        <td><span class="badge badge-primary">{{ data.immeuble.code }}</span></td>
+                        <td>{{ data.total_appartements }}</td>
+                        <td><span style="color: var(--success-color); font-weight: 600;">{{ data.appartements_occupes }}</span></td>
+                        <td><span style="color: var(--warning-color); font-weight: 600;">{{ data.appartements_libres }}</span></td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <div style="flex: 1; height: 8px; background: var(--light-color); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: {{ (data.appartements_occupes / data.total_appartements * 100)|round }}%; height: 100%; background: var(--success-color);"></div>
+                                </div>
+                                <span style="font-weight: 600;">{{ (data.appartements_occupes / data.total_appartements * 100)|round }}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('admin_immeuble_detail', immeuble_id=data.immeuble.id) }}" class="btn btn-primary btn-sm">
+                                Détails
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

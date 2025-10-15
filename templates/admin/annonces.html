@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion des Annonces - Syndicat TB4{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 class="dashboard-title">Gestion des Annonces</h1>
+            <p class="dashboard-subtitle">Communication avec les propriétaires</p>
+        </div>
+        <button onclick="openModal('addAnnonceModal')" class="btn btn-primary">
+            ➕ Créer une annonce
+        </button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Toutes les Annonces</h2>
+    </div>
+    <div class="card-body">
+        {% if annonces %}
+        <div style="display: grid; gap: 1rem;">
+            {% for annonce in annonces %}
+            <div style="padding: 1.5rem; border-left: 4px solid {{ 'var(--danger-color)' if annonce.type == 'urgent' else ('var(--success-color)' if annonce.type == 'service' else 'var(--info-color)') }}; background: var(--light-color); border-radius: 0.5rem;">
+                <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 1rem;">
+                    <div style="flex: 1;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <h3 style="font-size: 1.25rem; font-weight: 600;">{{ annonce.titre }}</h3>
+                            {% if annonce.type == 'urgent' %}
+                            <span class="badge badge-danger">🚨 Urgent</span>
+                            {% elif annonce.type == 'service' %}
+                            <span class="badge badge-success">🔧 Service</span>
+                            {% else %}
+                            <span class="badge badge-info">ℹ️ Info</span>
+                            {% endif %}
+                            
+                            {% if not annonce.actif %}
+                            <span class="badge badge-warning">Désactivée</span>
+                            {% endif %}
+                        </div>
+                        
+                        <p style="color: var(--text-secondary); margin-bottom: 1rem; white-space: pre-wrap;">{{ annonce.contenu }}</p>
+                        
+                        <div style="display: flex; gap: 1.5rem; font-size: 0.875rem; color: var(--text-secondary);">
+                            <div>
+                                📅 Du {{ annonce.date_debut }}
+                                {% if annonce.date_fin %}
+                                au {{ annonce.date_fin }}
+                                {% endif %}
+                            </div>
+                            {% if annonce.immeuble_code %}
+                            <div>🏢 {{ annonce.immeuble_code }}</div>
+                            {% else %}
+                            <div>🏢 Tous les immeubles</div>
+                            {% endif %}
+                            {% if annonce.created_by_nom %}
+                            <div>👤 Par {{ annonce.created_by_nom }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 0.5rem;">
+                        <form method="POST" action="{{ url_for('admin_delete_annonce', annonce_id=annonce.id) }}" style="display: inline;">
+                            <button type="submit" onclick="return confirm('Supprimer cette annonce?')" class="btn btn-danger btn-sm">🗑️ Supprimer</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align: center; color: var(--text-secondary); padding: 3rem;">
+            Aucune annonce créée
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Types d'Annonces</h2>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; gap: 1rem;">
+                <div style="padding: 1rem; background: #fee2e2; border-radius: 0.5rem; border-left: 4px solid var(--danger-color);">
+                    <div style="font-weight: 600; margin-bottom: 0.5rem;">🚨 Urgent</div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                        Pour les alertes importantes nécessitant une attention immédiate
+                    </div>
+                </div>
+                
+                <div style="padding: 1rem; background: #dbeafe; border-radius: 0.5rem; border-left: 4px solid var(--info-color);">
+                    <div style="font-weight: 600; margin-bottom: 0.5rem;">ℹ️ Information</div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                        Pour les communications générales et informations
+                    </div>
+                </div>
+                
+                <div style="padding: 1rem; background: #d1fae5; border-radius: 0.5rem; border-left: 4px solid var(--success-color);">
+                    <div style="font-weight: 600; margin-bottom: 0.5rem;">🔧 Service</div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                        Pour les services disponibles et informations pratiques
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Statistiques</h2>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; gap: 1rem;">
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <span>Total Annonces:</span>
+                    <strong>{{ annonces|length }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <span>Annonces Actives:</span>
+                    <strong style="color: var(--success-color);">{{ annonces|selectattr('actif')|list|length }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <span>Annonces Urgentes:</span>
+                    <strong style="color: var(--danger-color);">{{ annonces|selectattr('type', 'equalto', 'urgent')|list|length }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ajouter Annonce -->
+<div id="addAnnonceModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">Créer une Annonce</h2>
+            <span class="modal-close" onclick="closeModal('addAnnonceModal')">&times;</span>
+        </div>
+        <form method="POST" action="{{ url_for('admin_add_annonce') }}">
+            <div class="form-group">
+                <label for="titre" class="form-label">Titre *</label>
+                <input type="text" id="titre" name="titre" class="form-control" required placeholder="Ex: Travaux de rénovation prévus">
+            </div>
+            
+            <div class="form-group">
+                <label for="contenu" class="form-label">Contenu *</label>
+                <textarea id="contenu" name="contenu" class="form-control" rows="5" required placeholder="Détails de l'annonce..."></textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="type" class="form-label">Type *</label>
+                    <select id="type" name="type" class="form-select" required>
+                        <option value="info">ℹ️ Information</option>
+                        <option value="urgent">🚨 Urgent</option>
+                        <option value="service">🔧 Service</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="immeuble_id" class="form-label">Immeuble</label>
+                    <select id="immeuble_id" name="immeuble_id" class="form-select">
+                        <option value="">Tous les immeubles</option>
+                        <option value="1">GH1</option>
+                        <option value="2">GH2</option>
+                        <option value="3">GH3</option>
+                        <option value="4">GH4</option>
+                        <option value="5">GH5</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="date_debut" class="form-label">Date de Début *</label>
+                    <input type="date" id="date_debut" name="date_debut" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="date_fin" class="form-label">Date de Fin</label>
+                    <input type="date" id="date_fin" name="date_fin" class="form-control">
+                    <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">
+                        Laisser vide pour une annonce permanente
+                    </small>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button type="submit" class="btn btn-primary btn-lg">✓ Créer l'annonce</button>
+                <button type="button" onclick="closeModal('addAnnonceModal')" class="btn btn-secondary btn-lg">Annuler</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Définir la date d'aujourd'hui par défaut
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('date_debut').value = today;
+});
+</script>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

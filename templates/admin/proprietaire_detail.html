@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}{{ proprietaire.prenom }} {{ proprietaire.nom }} - Syndicat TB4{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 class="dashboard-title">{{ proprietaire.prenom }} {{ proprietaire.nom }}</h1>
+            <p class="dashboard-subtitle">
+                <span class="badge badge-primary">{{ proprietaire.immeuble_code }}</span>
+                Appartement {{ proprietaire.appart_numero }}
+            </p>
+        </div>
+        <a href="{{ url_for('admin_proprietaires') }}" class="btn btn-secondary">
+            ← Retour
+        </a>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Informations Personnelles</h2>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; gap: 1rem;">
+                <div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Nom Complet</div>
+                    <div style="font-weight: 600;">{{ proprietaire.prenom }} {{ proprietaire.nom }}</div>
+                </div>
+                
+                {% if proprietaire.telephone %}
+                <div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Téléphone</div>
+                    <div style="font-weight: 600;">📞 {{ proprietaire.telephone }}</div>
+                </div>
+                {% endif %}
+                
+                {% if proprietaire.email %}
+                <div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Email</div>
+                    <div style="font-weight: 600;">✉️ {{ proprietaire.email }}</div>
+                </div>
+                {% endif %}
+                
+                {% if proprietaire.contact_urgence %}
+                <div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Contact d'Urgence</div>
+                    <div style="font-weight: 600;">🚨 {{ proprietaire.contact_urgence }}</div>
+                </div>
+                {% endif %}
+                
+                {% if proprietaire.date_acquisition %}
+                <div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Date d'Acquisition</div>
+                    <div style="font-weight: 600;">📅 {{ proprietaire.date_acquisition }}</div>
+                </div>
+                {% endif %}
+                
+                <div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Compte Utilisateur</div>
+                    <div>
+                        {% if proprietaire.username %}
+                        <span class="badge badge-success">Actif</span>
+                        <div style="font-size: 0.875rem; margin-top: 0.25rem;">{{ proprietaire.username }}</div>
+                        {% else %}
+                        <span class="badge badge-warning">Non créé</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Statistiques de Paiement {{ annee }}</h2>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+                <div style="text-align: center; padding: 1.5rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <div style="font-size: 2rem; font-weight: bold; color: var(--success-color); margin-bottom: 0.5rem;">
+                        {{ mois_payes }}/12
+                    </div>
+                    <div style="color: var(--text-secondary); font-size: 0.875rem;">Mois Payés</div>
+                </div>
+                
+                <div style="text-align: center; padding: 1.5rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <div style="font-size: 2rem; font-weight: bold; color: var(--primary-color); margin-bottom: 0.5rem;">
+                        {{ "{:,.0f}".format(total_paye) }}
+                    </div>
+                    <div style="color: var(--text-secondary); font-size: 0.875rem;">Total Payé (Dh)</div>
+                </div>
+                
+                <div style="text-align: center; padding: 1.5rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <div style="font-size: 2rem; font-weight: bold; color: {{ 'var(--danger-color)' if (3600 - total_paye) > 0 else 'var(--success-color)' }}; margin-bottom: 0.5rem;">
+                        {{ "{:,.0f}".format(3600 - total_paye) }}
+                    </div>
+                    <div style="color: var(--text-secondary); font-size: 0.875rem;">Reste à Payer (Dh)</div>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="font-weight: 600;">Progression Annuelle</span>
+                    <span style="font-weight: 600;">{{ (mois_payes / 12 * 100)|round }}%</span>
+                </div>
+                <div style="height: 12px; background: var(--light-color); border-radius: 6px; overflow: hidden;">
+                    <div style="width: {{ (mois_payes / 12 * 100)|round }}%; height: 100%; background: linear-gradient(90deg, var(--success-color), var(--primary-color)); transition: width 0.3s;"></div>
+                </div>
+            </div>
+            
+            <button onclick="openModal('addPaiementModal')" class="btn btn-success" style="width: 100%;">
+                💰 Enregistrer un paiement
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 class="card-title">Historique des Paiements</h2>
+        <div style="display: flex; gap: 0.5rem;">
+            <select id="anneeFilter" class="form-select" style="width: auto;" onchange="window.location.href='?annee=' + this.value">
+                {% for y in range(2023, 2026) %}
+                <option value="{{ y }}" {% if y == annee %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+            <button onclick="printSection('paiementsSection')" class="btn btn-secondary btn-sm">
+                🖨️ Imprimer
+            </button>
+        </div>
+    </div>
+    <div class="card-body" id="paiementsSection">
+        {% if paiements %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Période</th>
+                        <th>Montant</th>
+                        <th>Mode</th>
+                        <th>Référence</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for paiement in paiements %}
+                    <tr>
+                        <td>{{ paiement.date_paiement }}</td>
+                        <td>
+                            <span class="badge badge-{{ 'primary' if paiement.type == 'mensuel' else 'success' }}">
+                                {{ 'Mensuel' if paiement.type == 'mensuel' else 'Annuel' }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if paiement.mois %}
+                            {{ ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'][paiement.mois - 1] }} {{ paiement.annee }}
+                            {% else %}
+                            {{ paiement.annee }}
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ "{:,.0f}".format(paiement.montant) }} Dh</strong></td>
+                        <td>{{ paiement.mode_paiement or '-' }}</td>
+                        <td>{{ paiement.reference or '-' }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin_delete_paiement', paiement_id=paiement.id) }}" style="display: inline;">
+                                <button type="submit" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce paiement?')" class="btn btn-danger btn-sm">
+                                    🗑️
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr style="background: var(--light-color); font-weight: bold;">
+                        <td colspan="3">Total {{ annee }}</td>
+                        <td>{{ "{:,.0f}".format(total_paye) }} Dh</td>
+                        <td colspan="3"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: var(--text-secondary); padding: 3rem;">
+            Aucun paiement enregistré pour {{ annee }}
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Modal Ajouter Paiement -->
+<div id="addPaiementModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">Enregistrer un Paiement</h2>
+            <span class="modal-close" onclick="closeModal('addPaiementModal')">&times;</span>
+        </div>
+        <form method="POST" action="{{ url_for('admin_add_paiement') }}">
+            <input type="hidden" name="proprietaire_id" value="{{ proprietaire.id }}">
+            <input type="hidden" name="appartement_id" value="{{ proprietaire.appartement_id }}">
+            
+            <div class="form-group">
+                <label for="type" class="form-label">Type de Paiement *</label>
+                <select id="type" name="type" class="form-select" required onchange="toggleMoisField()">
+                    <option value="mensuel">Mensuel (300 Dh)</option>
+                    <option value="annuel">Annuel (3,600 Dh)</option>
+                </select>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group" id="moisGroup">
+                    <label for="mois" class="form-label">Mois *</label>
+                    <select id="mois" name="mois" class="form-select" required>
+                        <option value="">Sélectionner</option>
+                        {% for i in range(1, 13) %}
+                        <option value="{{ i }}">{{ ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'][i-1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="annee" class="form-label">Année *</label>
+                    <select id="annee" name="annee" class="form-select" required>
+                        {% for y in range(2023, 2026) %}
+                        <option value="{{ y }}" {% if y == annee %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="montant" class="form-label">Montant (Dh) *</label>
+                    <input type="number" id="montant" name="montant" class="form-control" value="300" step="0.01" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="date_paiement" class="form-label">Date de Paiement *</label>
+                    <input type="date" id="date_paiement" name="date_paiement" class="form-control" value="{{ annee }}-01-01" required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="mode_paiement" class="form-label">Mode de Paiement</label>
+                    <select id="mode_paiement" name="mode_paiement" class="form-select">
+                        <option value="">Sélectionner</option>
+                        <option value="Espèces">Espèces</option>
+                        <option value="Chèque">Chèque</option>
+                        <option value="Virement">Virement</option>
+                        <option value="Carte">Carte</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="reference" class="form-label">Référence</label>
+                    <input type="text" id="reference" name="reference" class="form-control" placeholder="N° chèque, reçu, etc.">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="notes" class="form-label">Notes</label>
+                <textarea id="notes" name="notes" class="form-control" rows="2"></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button type="submit" class="btn btn-success btn-lg">✓ Enregistrer</button>
+                <button type="button" onclick="closeModal('addPaiementModal')" class="btn btn-secondary btn-lg">Annuler</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function toggleMoisField() {
+    const type = document.getElementById('type').value;
+    const moisGroup = document.getElementById('moisGroup');
+    const moisSelect = document.getElementById('mois');
+    const montantInput = document.getElementById('montant');
+    
+    if (type === 'annuel') {
+        moisGroup.style.display = 'none';
+        moisSelect.required = false;
+        montantInput.value = '3600';
+    } else {
+        moisGroup.style.display = 'block';
+        moisSelect.required = true;
+        montantInput.value = '300';
+    }
+}
+</script>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

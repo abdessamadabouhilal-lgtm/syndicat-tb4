@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}Mes Paiements - Syndicat TB4{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 class="dashboard-title">Historique de Mes Paiements</h1>
+            <p class="dashboard-subtitle">Année {{ annee }}</p>
+        </div>
+        <select class="form-select" style="width: auto;" onchange="window.location.href='?annee=' + this.value">
+            {% for y in range(2023, 2026) %}
+            <option value="{{ y }}" {% if y == annee %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Résumé {{ annee }}</h2>
+    </div>
+    <div class="card-body">
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+            <div style="text-align: center; padding: 1.5rem; background: var(--light-color); border-radius: 0.5rem;">
+                <div style="font-size: 2rem; font-weight: bold; color: var(--success-color); margin-bottom: 0.5rem;">
+                    {{ paiements|length }}
+                </div>
+                <div style="color: var(--text-secondary); font-size: 0.875rem;">Paiements Effectués</div>
+            </div>
+            
+            <div style="text-align: center; padding: 1.5rem; background: var(--light-color); border-radius: 0.5rem;">
+                <div style="font-size: 2rem; font-weight: bold; color: var(--primary-color); margin-bottom: 0.5rem;">
+                    {{ "{:,.0f}".format(paiements|sum(attribute='montant')) }}
+                </div>
+                <div style="color: var(--text-secondary); font-size: 0.875rem;">Total Payé (Dh)</div>
+            </div>
+            
+            <div style="text-align: center; padding: 1.5rem; background: var(--light-color); border-radius: 0.5rem;">
+                <div style="font-size: 2rem; font-weight: bold; color: {{ 'var(--success-color)' if (3600 - paiements|sum(attribute='montant')) <= 0 else 'var(--warning-color)' }}; margin-bottom: 0.5rem;">
+                    {{ "{:,.0f}".format(3600 - paiements|sum(attribute='montant') if (3600 - paiements|sum(attribute='montant')) > 0 else 0) }}
+                </div>
+                <div style="color: var(--text-secondary); font-size: 0.875rem;">Reste à Payer (Dh)</div>
+            </div>
+            
+            <div style="text-align: center; padding: 1.5rem; background: var(--light-color); border-radius: 0.5rem;">
+                <div style="font-size: 2rem; font-weight: bold; color: var(--info-color); margin-bottom: 0.5rem;">
+                    {{ (paiements|selectattr('mois')|list|length / 12 * 100)|round }}%
+                </div>
+                <div style="color: var(--text-secondary); font-size: 0.875rem;">Progression</div>
+            </div>
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="font-weight: 600;">Mois Payés</span>
+                <span style="font-weight: 600;">{{ paiements|selectattr('mois')|list|length }}/12</span>
+            </div>
+            <div style="height: 12px; background: var(--light-color); border-radius: 6px; overflow: hidden;">
+                <div style="width: {{ (paiements|selectattr('mois')|list|length / 12 * 100)|round }}%; height: 100%; background: linear-gradient(90deg, var(--success-color), var(--primary-color));"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 class="card-title">Détail des Paiements</h2>
+        <button onclick="window.print()" class="btn btn-secondary btn-sm">
+            🖨️ Imprimer
+        </button>
+    </div>
+    <div class="card-body">
+        {% if paiements %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date de Paiement</th>
+                        <th>Type</th>
+                        <th>Période</th>
+                        <th>Montant</th>
+                        <th>Mode de Paiement</th>
+                        <th>Référence</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in paiements %}
+                    <tr>
+                        <td>{{ p.date_paiement }}</td>
+                        <td>
+                            <span class="badge badge-{{ 'primary' if p.type == 'mensuel' else 'success' }}">
+                                {{ 'Mensuel' if p.type == 'mensuel' else 'Annuel' }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if p.mois %}
+                            <strong>{{ ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'][p.mois - 1] }} {{ p.annee }}</strong>
+                            {% else %}
+                            <strong>Année {{ p.annee }}</strong>
+                            {% endif %}
+                        </td>
+                        <td><strong style="color: var(--success-color);">{{ "{:,.0f}".format(p.montant) }} Dh</strong></td>
+                        <td>{{ p.mode_paiement or '-' }}</td>
+                        <td>{{ p.reference or '-' }}</td>
+                        <td>{{ p.notes or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr style="background: var(--light-color); font-weight: bold;">
+                        <td colspan="3">Total {{ annee }}</td>
+                        <td style="color: var(--success-color);">{{ "{:,.0f}".format(paiements|sum(attribute='montant')) }} Dh</td>
+                        <td colspan="3"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: var(--text-secondary); padding: 3rem;">
+            Aucun paiement enregistré pour {{ annee }}
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Calendrier des Paiements {{ annee }}</h2>
+    </div>
+    <div class="card-body">
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+            {% for mois in range(1, 13) %}
+            {% set paye = paiements|selectattr('mois', 'equalto', mois)|list %}
+            <div style="padding: 1rem; border: 2px solid {{ 'var(--success-color)' if paye else 'var(--border-color)' }}; border-radius: 0.5rem; background: {{ 'var(--light-color)' if not paye else 'transparent' }};">
+                <div style="font-weight: 600; margin-bottom: 0.5rem; color: {{ 'var(--success-color)' if paye else 'var(--text-secondary)' }};">
+                    {{ ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'][mois - 1] }}
+                </div>
+                {% if paye %}
+                <div style="font-size: 0.875rem; color: var(--success-color);">
+                    ✓ Payé
+                </div>
+                <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                    {{ "{:,.0f}".format(paye[0].montant) }} Dh
+                </div>
+                {% else %}
+                <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                    Non payé
+                </div>
+                <div style="font-size: 0.875rem; color: var(--text-secondary);">
+                    300 Dh
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Informations de Paiement</h2>
+    </div>
+    <div class="card-body">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+            <div>
+                <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem;">Modalités de Paiement</h3>
+                <div style="display: grid; gap: 0.75rem;">
+                    <div style="padding: 1rem; background: var(--light-color); border-radius: 0.5rem;">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;">💰 Cotisation Mensuelle</div>
+                        <div style="font-size: 1.25rem; color: var(--primary-color); font-weight: bold;">300 Dh / mois</div>
+                    </div>
+                    <div style="padding: 1rem; background: var(--light-color); border-radius: 0.5rem;">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;">📅 Cotisation Annuelle</div>
+                        <div style="font-size: 1.25rem; color: var(--primary-color); font-weight: bold;">3,600 Dh / an</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <h3 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem;">Modes de Paiement Acceptés</h3>
+                <div style="display: grid; gap: 0.5rem;">
+                    <div style="padding: 0.75rem; background: var(--light-color); border-radius: 0.5rem;">
+                        💵 Espèces
+                    </div>
+                    <div style="padding: 0.75rem; background: var(--light-color); border-radius: 0.5rem;">
+                        📝 Chèque
+                    </div>
+                    <div style="padding: 0.75rem; background: var(--light-color); border-radius: 0.5rem;">
+                        🏦 Virement Bancaire
+                    </div>
+                    <div style="padding: 0.75rem; background: var(--light-color); border-radius: 0.5rem;">
+                        💳 Carte Bancaire
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="margin-top: 2rem; padding: 1.5rem; background: #dbeafe; border-radius: 0.5rem; border-left: 4px solid var(--info-color);">
+            <div style="font-weight: 600; margin-bottom: 0.5rem;">ℹ️ Information</div>
+            <div style="color: var(--text-secondary);">
+                Pour tout paiement, veuillez contacter l'administration du syndicat. 
+                Un reçu vous sera délivré pour chaque paiement effectué.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

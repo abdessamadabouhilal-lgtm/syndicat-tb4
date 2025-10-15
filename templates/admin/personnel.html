@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion du Personnel - Syndicat TB4{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 class="dashboard-title">Gestion du Personnel</h1>
+            <p class="dashboard-subtitle">{{ personnel|length }} employés enregistrés</p>
+        </div>
+        <button onclick="openModal('addPersonnelModal')" class="btn btn-primary">
+            ➕ Ajouter un employé
+        </button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 class="card-title">Liste du Personnel</h2>
+        <input type="text" id="searchInput" placeholder="Rechercher..." class="form-control" style="max-width: 300px;" onkeyup="searchTable('searchInput', 'personnelTable')">
+    </div>
+    <div class="card-body">
+        {% if personnel %}
+        <div class="table-container">
+            <table id="personnelTable">
+                <thead>
+                    <tr>
+                        <th>Nom Complet</th>
+                        <th>Fonction</th>
+                        <th>Téléphone</th>
+                        <th>Email</th>
+                        <th>Contact d'Urgence</th>
+                        <th>Date d'Embauche</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in personnel %}
+                    <tr>
+                        <td><strong>{{ p.prenom }} {{ p.nom }}</strong></td>
+                        <td><span class="badge badge-primary">{{ p.fonction }}</span></td>
+                        <td>{{ p.telephone or '-' }}</td>
+                        <td>{{ p.email or '-' }}</td>
+                        <td>{{ p.contact_urgence or '-' }}</td>
+                        <td>{{ p.date_embauche or '-' }}</td>
+                        <td>
+                            {% if p.actif %}
+                            <span class="badge badge-success">Actif</span>
+                            {% else %}
+                            <span class="badge badge-danger">Inactif</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <button onclick="viewPersonnel({{ p.id }})" class="btn btn-primary btn-sm">
+                                Voir
+                            </button>
+                            <form method="POST" action="{{ url_for('admin_delete_personnel', personnel_id=p.id) }}" style="display: inline;">
+                                <button type="submit" onclick="return confirm('Supprimer cet employé?')" class="btn btn-danger btn-sm">
+                                    🗑️
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: var(--text-secondary); padding: 3rem;">
+            Aucun employé enregistré
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Statistiques</h2>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; gap: 1rem;">
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <span>Total Employés:</span>
+                    <strong>{{ personnel|length }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <span>Employés Actifs:</span>
+                    <strong style="color: var(--success-color);">{{ personnel|selectattr('actif')|list|length }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <span>Employés Inactifs:</span>
+                    <strong style="color: var(--danger-color);">{{ personnel|rejectattr('actif')|list|length }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Répartition par Fonction</h2>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; gap: 0.75rem;">
+                {% set fonctions = personnel|map(attribute='fonction')|unique|list %}
+                {% for fonction in fonctions %}
+                {% set count = personnel|selectattr('fonction', 'equalto', fonction)|list|length %}
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem;">
+                    <span class="badge badge-primary">{{ fonction }}</span>
+                    <strong>{{ count }}</strong>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ajouter Personnel -->
+<div id="addPersonnelModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">Ajouter un Employé</h2>
+            <span class="modal-close" onclick="closeModal('addPersonnelModal')">&times;</span>
+        </div>
+        <form method="POST" action="{{ url_for('admin_add_personnel') }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nom" class="form-label">Nom *</label>
+                    <input type="text" id="nom" name="nom" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="prenom" class="form-label">Prénom *</label>
+                    <input type="text" id="prenom" name="prenom" class="form-control" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="fonction" class="form-label">Fonction *</label>
+                <select id="fonction" name="fonction" class="form-select" required>
+                    <option value="">Sélectionner</option>
+                    <option value="Gardien">Gardien</option>
+                    <option value="Agent de Sécurité">Agent de Sécurité</option>
+                    <option value="Agent d'Entretien">Agent d'Entretien</option>
+                    <option value="Jardinier">Jardinier</option>
+                    <option value="Plombier">Plombier</option>
+                    <option value="Électricien">Électricien</option>
+                    <option value="Technicien">Technicien</option>
+                    <option value="Gestionnaire">Gestionnaire</option>
+                    <option value="Autre">Autre</option>
+                </select>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="telephone" class="form-label">Téléphone</label>
+                    <input type="tel" id="telephone" name="telephone" class="form-control" placeholder="+212 6XX XXX XXX">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" id="email" name="email" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="contact_urgence" class="form-label">Contact d'Urgence</label>
+                <input type="text" id="contact_urgence" name="contact_urgence" class="form-control" placeholder="Nom et téléphone">
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="date_embauche" class="form-label">Date d'Embauche</label>
+                    <input type="date" id="date_embauche" name="date_embauche" class="form-control">
+                </div>
+                
+                <div class="form-group">
+                    <label for="salaire" class="form-label">Salaire (Dh)</label>
+                    <input type="number" id="salaire" name="salaire" class="form-control" step="0.01">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="notes" class="form-label">Notes</label>
+                <textarea id="notes" name="notes" class="form-control" rows="2"></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button type="submit" class="btn btn-primary btn-lg">✓ Enregistrer</button>
+                <button type="button" onclick="closeModal('addPersonnelModal')" class="btn btn-secondary btn-lg">Annuler</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>

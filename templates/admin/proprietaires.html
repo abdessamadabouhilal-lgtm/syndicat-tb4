@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion des Propriétaires - Syndicat TB4{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 class="dashboard-title">Gestion des Propriétaires</h1>
+            <p class="dashboard-subtitle">{{ proprietaires|length }} propriétaires enregistrés</p>
+        </div>
+        <a href="{{ url_for('admin_add_proprietaire') }}" class="btn btn-primary">
+            ➕ Ajouter un propriétaire
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 class="card-title">Liste des Propriétaires</h2>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <input type="text" id="searchInput" placeholder="Rechercher..." class="form-control" style="max-width: 300px;" onkeyup="searchTable('searchInput', 'proprietairesTable')">
+            <button onclick="exportTableToCSV('proprietairesTable', 'proprietaires.csv')" class="btn btn-secondary btn-sm">
+                📥 Export CSV
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-container">
+            <table id="proprietairesTable">
+                <thead>
+                    <tr>
+                        <th>Immeuble</th>
+                        <th>Appartement</th>
+                        <th>Nom Complet</th>
+                        <th>Téléphone</th>
+                        <th>Email</th>
+                        <th>Date d'Acquisition</th>
+                        <th>Compte</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prop in proprietaires %}
+                    <tr>
+                        <td><span class="badge badge-primary">{{ prop.immeuble_code }}</span></td>
+                        <td><strong>{{ prop.appart_numero }}</strong></td>
+                        <td>
+                            <a href="{{ url_for('admin_proprietaire_detail', proprietaire_id=prop.id) }}" style="color: var(--primary-color); text-decoration: none; font-weight: 500;">
+                                {{ prop.prenom }} {{ prop.nom }}
+                            </a>
+                        </td>
+                        <td>{{ prop.telephone or '-' }}</td>
+                        <td>{{ prop.email or '-' }}</td>
+                        <td>{{ prop.date_acquisition or '-' }}</td>
+                        <td>
+                            {% if prop.username %}
+                            <span class="badge badge-success">Actif</span>
+                            {% else %}
+                            <span class="badge badge-warning">Non créé</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('admin_proprietaire_detail', proprietaire_id=prop.id) }}" class="btn btn-primary btn-sm">
+                                Détails
+                            </a>
+                            <form method="POST" action="{{ url_for('admin_delete_proprietaire', proprietaire_id=prop.id) }}" style="display: inline;">
+                                <button type="submit" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce propriétaire? Tous ses paiements seront également supprimés.')" class="btn btn-danger btn-sm">
+                                    🗑️
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Statistiques</h2>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; gap: 1rem;">
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <span>Total Propriétaires:</span>
+                    <strong>{{ proprietaires|length }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <span>Comptes Actifs:</span>
+                    <strong>{{ proprietaires|selectattr('username')|list|length }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--light-color); border-radius: 0.5rem;">
+                    <span>Appartements Libres:</span>
+                    <strong>{{ 229 - proprietaires|length }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Répartition par Immeuble</h2>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; gap: 0.75rem;">
+                {% for code in ['GH1', 'GH2', 'GH3', 'GH4', 'GH5'] %}
+                {% set count = proprietaires|selectattr('immeuble_code', 'equalto', code)|list|length %}
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem;">
+                    <span class="badge badge-primary">{{ code }}</span>
+                    <div style="flex: 1; margin: 0 1rem;">
+                        <div style="height: 8px; background: var(--light-color); border-radius: 4px; overflow: hidden;">
+                            <div style="width: {{ (count / (41 if code in ['GH1', 'GH2', 'GH3'] else 53) * 100)|round }}%; height: 100%; background: var(--primary-color);"></div>
+                        </div>
+                    </div>
+                    <strong>{{ count }}</strong>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
